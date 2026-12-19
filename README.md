@@ -81,7 +81,7 @@ Production is the existing Cloudflare Worker `solvra-hydraulics`, serving
 `./public` through `wrangler.jsonc`. The connected production branch is `main`;
 an approved merge/push to main triggers the existing deployment workflow.
 
-Website V2 is prepared on `review/website-v2-2026-10-30` for owner review.
+Website V2.1 is prepared on a dedicated review branch for owner review.
 Do not merge or run `npm run deploy` without explicit owner approval.
 A manually created Cloudflare preview deployment is not part of this review change.
 If automatic branch previews are enabled by the existing hosting configuration,
@@ -93,7 +93,7 @@ Do not replace the Worker, domain, DNS records, or deployment architecture.
 
 - Initial commercial scope: steady-state gas and single-phase liquid network modeling.
 - Studies and visualization workflows retain prerelease and integration qualifications.
-- Distribution is described as an emerging application requiring more validation.
+- Gas transmission and distribution, water utilities, and industrial cooling networks are intended applications, subject to implementation and validation.
 - Supported legacy import compatibility, engineering review, and independence
   qualifications appear together on Product.
 - Early Evaluation uses a `mailto:` link to `info@solvrahydraulics.com` with
@@ -116,15 +116,14 @@ fabricated dates, verification tags, or competitor keyword lists.
 - The S icon and favicon are the existing approved Solvra application branding.
 - `public/assets/atlas-map.webp` is the existing illustrative geographic artwork,
   originally generated from the approved Precision Atlas 4 branding board.
-  It is not an application screenshot or a real hydraulic model.
+  It is not an application screenshot or a real hydraulic model. The Product page also includes an approved screenshot of a synthetic gathering network with attribution.
 - Original map source and prompt were retained in the Gasnet workspace under
   `Branding/Web/precision-atlas-4-map-master.png` and
   `Branding/Web/precision-atlas-4-map-prompt.md`.
 - Michroma is supplied by Google Fonts under the SIL Open Font License.
   Its original license is retained at `public/assets/fonts/OFL.txt`.
 - The supplied future Engineering Units concept is visual-reference-only and is
-  not included in the repository or public assets. No application screenshots,
-  proprietary networks, or internal models are used.
+  not included in the repository or public assets. No proprietary networks or internal models are used.
 
 No external fonts, analytics, client-side scripts, or third-party image requests
 are required to render or navigate the site.

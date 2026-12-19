@@ -103,6 +103,7 @@ def check():
             assert [el.attrs["href"] for el in links] == list(ROUTES)
             assert [el.attrs["href"] for el in links if el.attrs.get("aria-current") == "page"] == [route]
         footer = doc.one("footer")
+        assert "Gas & Liquid Network Engineering" in footer.text(), (route, "product branding")
         assert "© 2026 Solvra Hydraulics LLC" in footer.text()
         assert "info@solvrahydraulics.com" in footer.text()
         assert "subject to readiness and validation" in footer.text()
@@ -154,6 +155,15 @@ def check():
                 all_links.add(target.path)
         print(f"PASS {route}: metadata, headings, navigation, links, assets, and content guardrails")
     assert len(set(titles)) == len(set(descriptions)) == len(set(headings)) == 4, "Page SEO text must be unique"
+    home = documents["/"]
+    home_headline = home.one("h1", id="page-title")
+    assert normalize(home_headline.text()) == "Model the network. Plan what comes next."
+    assert [child.tag for child in home_headline.children if isinstance(child, Element)] == ["br", "span"]
+    assert normalize(home_headline.children[-1].text()) == "Plan what comes next."
+    assert "Gas & Liquid Network Engineering" in home.one("title").text()
+    assert "Gas & Liquid Network Engineering" in home.one("meta", property="og:title").attrs["content"]
+    assert "Gas & Liquid Network Engineering" in home.one("meta", name="twitter:title").attrs["content"]
+    assert "Gas & Liquid Network Engineering" in home.one("section", **{"class": "home-hero"}).text()
     product = documents["/product/"]
     image_path = "/assets/solvra-mapvis-synthetic-gathering-hydro.png"
     assert len(product.find("img", src=image_path)) == 1
