@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Free Gas &amp; Liquid Pipe Calculator | Solvra Hydraulics</title>
+  <meta name="description" content="Free pipe flow calculator for natural gas, oil, brine and water. Find pressure drop, flow rate or pipe length, with heat transfer and Joule-Thomson cooling for gas.">
+  <meta name="theme-color" content="#10202D">
+  <link rel="canonical" href="https://solvrahydraulics.com/free-tools/pipe-calculator/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Solvra Hydraulics">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Free Gas &amp; Liquid Pipe Calculator | Solvra Hydraulics">
+  <meta property="og:description" content="Free pipe flow calculator for natural gas, oil, brine and water. Find pressure drop, flow rate or pipe length, with heat transfer and Joule-Thomson cooling for gas.">
+  <meta property="og:url" content="https://solvrahydraulics.com/free-tools/pipe-calculator/">
+  <meta property="og:image" content="https://solvrahydraulics.com/assets/atlas-map.webp">
+  <meta property="og:image:type" content="image/webp">
+  <meta property="og:image:width" content="1536">
+  <meta property="og:image:height" content="1024">
+  <meta property="og:image:alt" content="Illustrative geographic network artwork in blue and steel tones; not an application screenshot.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Free Gas &amp; Liquid Pipe Calculator | Solvra Hydraulics">
+  <meta name="twitter:description" content="Free pipe flow calculator for natural gas, oil, brine and water. Find pressure drop, flow rate or pipe length, with heat transfer and Joule-Thomson cooling for gas.">
+  <meta name="twitter:image" content="https://solvrahydraulics.com/assets/atlas-map.webp">
+  <meta name="twitter:image:alt" content="Illustrative geographic network artwork; not an application screenshot.">
+  <link rel="icon" href="/favicon.ico" sizes="16x16 24x24 32x32 48x48 64x64 128x128 256x256">
+  <link rel="preload" href="/assets/fonts/Michroma-Regular.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/free-tools/pipe-calculator/calculator.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="/" aria-label="Solvra Hydraulics home"><img src="/assets/solvra-icon.png" width="44" height="44" alt=""><span class="brand-type"><span class="brand-name">SOLVRA</span><span class="brand-subtitle">HYDRAULICS</span></span></a>
+      <nav class="primary-nav" aria-label="Main navigation"><a href="/">Home</a><a href="/product/">Product</a><a href="/applications/">Applications</a><a href="/free-tools/pipe-calculator/" aria-current="page">Free Tools</a><a href="/early-evaluation/">Early Evaluation</a></nav>
+      <span class="release-label"><span aria-hidden="true"></span>Coming in 2027</span>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="calc-title container" aria-labelledby="page-title">
+      <p class="eyebrow">Free Engineering Tools</p>
+      <h1 id="page-title">Free Gas &amp; Liquid Pipe Calculator</h1>
+      <p class="calc-lead">Calculate pressure drop, flow rate and pipe length for natural gas, oil, brine or water.</p>
+      <p class="calc-provider">A complimentary single-pipe engineering tool provided by Solvra Hydraulics. Looking for complete network modeling? <a href="/product/">Explore our desktop software</a>.</p>
+    </section>
+
+    <div class="calc container">
+      <form id="calculator" novalidate>
+        <div class="field wide">
+          <label for="solve-for">Solve for</label>
+          <select id="solve-for">
+            <option value="flow">Maximum flow rate</option>
+            <option value="length">Maximum length</option>
+            <option value="pin">Inlet pressure</option>
+            <option value="pout">Outlet pressure</option>
+          </select>
+        </div>
+
+        <fieldset>
+          <legend>Fluid</legend>
+          <div class="field">
+            <label for="fluid">Fluid</label>
+            <select id="fluid"><option value="gas">Natural gas</option><option value="oil">Oil</option><option value="brine">Brine</option><option value="water">Water</option></select>
+          </div>
+          <div class="field">
+            <label for="temperature" id="temperature-label">Temperature (°F)</label>
+            <input id="temperature" type="text" inputmode="decimal" autocomplete="off" value="100">
+          </div>
+          <div class="field" data-for="gas oil">
+            <label for="fluid-type" id="fluid-type-label">Gas type</label>
+            <select id="fluid-type"></select>
+          </div>
+          <div class="field" data-for="gas oil brine">
+            <label for="property" id="property-label">Specific gravity</label>
+            <input id="property" type="text" inputmode="decimal" autocomplete="off" value="0.75">
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Pipe</legend>
+          <div class="field">
+            <label for="material">Material</label>
+            <select id="material"></select>
+          </div>
+          <div class="field" data-pipe="list">
+            <label for="size">Nominal size (in)</label>
+            <select id="size"></select>
+          </div>
+          <div class="field" data-pipe="list">
+            <label for="wall" id="wall-label">Wall thickness (in)</label>
+            <select id="wall"></select>
+          </div>
+          <div class="field">
+            <label for="inside-diameter">Inside diameter (in)</label>
+            <input id="inside-diameter" type="text" inputmode="decimal" autocomplete="off" readonly>
+          </div>
+          <div class="field">
+            <label for="roughness">Roughness (in)</label>
+            <input id="roughness" type="text" inputmode="decimal" autocomplete="off" readonly>
+          </div>
+          <div class="field" id="outside-field" hidden>
+            <label for="outside-diameter">Outside diameter (in)</label>
+            <input id="outside-diameter" type="text" inputmode="decimal" autocomplete="off">
+          </div>
+          <label class="check wide"><input id="own-pipe" type="checkbox"> Enter my own diameter and roughness</label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Operating conditions</legend>
+          <div class="field" data-solves="flow">
+            <label for="flow" id="flow-label">Flow rate (MMscfd)</label>
+            <input id="flow" type="text" inputmode="decimal" autocomplete="off">
+          </div>
+          <div class="field" data-solves="length">
+            <label for="length">Length</label>
+            <span class="with-unit"><input id="length" type="text" inputmode="decimal" autocomplete="off" value="20"><select id="length-unit" aria-label="Length unit"><option value="mi">mi</option><option value="ft">ft</option></select></span>
+          </div>
+          <div class="field" data-solves="pin">
+            <label for="inlet-pressure">Inlet pressure (psig)</label>
+            <input id="inlet-pressure" type="text" inputmode="decimal" autocomplete="off" value="1000">
+          </div>
+          <div class="field" data-solves="pout">
+            <label for="outlet-pressure">Outlet pressure (psig)</label>
+            <input id="outlet-pressure" type="text" inputmode="decimal" autocomplete="off" value="850">
+          </div>
+          <div class="field">
+            <label for="elevation">Elevation rise, inlet to outlet (ft)</label>
+            <input id="elevation" type="text" autocomplete="off" value="0">
+          </div>
+          <div class="field" data-for="gas">
+            <label for="efficiency">Pipeline efficiency (0 to 1)</label>
+            <input id="efficiency" type="text" inputmode="decimal" autocomplete="off" value="0.75">
+          </div>
+        </fieldset>
+
+        <fieldset data-for="gas">
+          <legend>Gas temperature</legend>
+          <label class="check wide"><input id="heat" type="checkbox"> Include heat transfer to the soil</label>
+          <div class="field" data-heat>
+            <label for="soil-temperature">Soil temperature (°F)</label>
+            <input id="soil-temperature" type="text" autocomplete="off" value="60">
+          </div>
+          <div class="field" data-heat data-u="soil">
+            <label for="soil">Soil type</label>
+            <select id="soil"></select>
+          </div>
+          <div class="field" data-heat data-u="soil">
+            <label for="soil-k">Soil conductivity (BTU/hr·ft·°F)</label>
+            <input id="soil-k" type="text" inputmode="decimal" autocomplete="off" value="0.40" readonly>
+          </div>
+          <div class="field" data-heat data-u="soil">
+            <label for="cover">Depth to top of pipe (ft)</label>
+            <input id="cover" type="text" inputmode="decimal" autocomplete="off" value="3">
+          </div>
+          <div class="field" data-heat>
+            <label for="overall-u">Overall U (BTU/hr·ft²·°F)</label>
+            <input id="overall-u" type="text" inputmode="decimal" autocomplete="off" readonly aria-describedby="u-note">
+            <small id="u-note">Based on the outside surface of the pipe.</small>
+          </div>
+          <label class="check wide" data-heat><input id="own-u" type="checkbox"> Enter my own U</label>
+          <label class="check wide" data-heat><input id="jt" type="checkbox" checked> Include Joule-Thomson cooling</label>
+          <div class="field" data-heat>
+            <label for="nodes">Internal nodes</label>
+            <select id="nodes"><option value="5">5</option><option value="10" selected>10</option></select>
+          </div>
+        </fieldset>
+
+        <details>
+          <summary>Base conditions and velocity limit</summary>
+          <div class="fields">
+            <div class="field" data-for="gas">
+              <label for="base-temperature">Base temperature (°F)</label>
+              <input id="base-temperature" type="text" inputmode="decimal" autocomplete="off" value="60">
+            </div>
+            <div class="field">
+              <label for="base-pressure">Base and atmospheric pressure (psia)</label>
+              <input id="base-pressure" type="text" inputmode="decimal" autocomplete="off" value="14.73">
+            </div>
+            <div class="field" data-for="gas">
+              <label for="erosional-c">Erosional velocity C factor</label>
+              <input id="erosional-c" type="text" inputmode="decimal" autocomplete="off" value="100">
+            </div>
+          </div>
+        </details>
+
+        <button class="button wide" type="submit">Calculate</button>
+      </form>
+
+      <section class="results" aria-labelledby="results-title">
+        <h2 id="results-title">Results</h2>
+        <div id="results" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <section class="solvra-section" aria-labelledby="solvra-title">
+      <div class="container solvra-inner">
+        <div>
+          <p class="eyebrow">Solvra Hydraulics &middot; Gas &amp; Liquid Network Engineering</p>
+          <h2 id="solvra-title">Need more than one pipe?</h2>
+          <p>Go beyond individual pipe calculations with a dedicated Windows engineering environment for interconnected gas and liquid networks.</p>
+          <ul>
+            <li>Geographic and schematic network modeling.</li>
+            <li>Hydraulic and thermal engineering.</li>
+            <li>Compressor and pumping station analysis.</li>
+            <li>Parametric and forecast studies.</li>
+            <li>Engineering visualization and exports.</li>
+          </ul>
+          <p class="solvra-status">Commercial software in development for a planned 2027 release, subject to readiness and validation.</p>
+          <div class="actions"><a class="button" href="/product/">Explore the Product <span aria-hidden="true">&rarr;</span></a><a class="text-link" href="/early-evaluation/">Early Evaluation <span aria-hidden="true">&rarr;</span></a></div>
+        </div>
+        <figure>
+          <img src="/assets/solvra-mapvis-synthetic-gathering-hydro.png" width="1383" height="916" loading="lazy" alt="Solvra Hydraulics map of a synthetic West Texas gas gathering network with pressure-colored pipelines, node pressures and flow directions.">
+          <figcaption>Development preview of Solvra Hydraulics with a synthetic West Texas gas gathering network. All operating conditions are hypothetical. Map services and data available from U.S. Geological Survey, National Geospatial Program.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="container method" aria-labelledby="method-title">
+      <h2 id="method-title">How it calculates</h2>
+      <p class="method-intro">Use this page as a natural gas pressure drop calculator, a liquid pipe pressure drop calculator for water, brine and oil pipelines, or a pipeline flow rate calculator. It is a standalone tool that uses the published methods below, separate from the Solvra Hydraulics desktop software.</p>
+      <div class="method-grid">
+        <div>
+          <h3>Gas</h3>
+          <p>Uses the general flow equation with pipeline efficiency, a static gas column for elevation and Lee-Gonzalez-Eakin viscosity. Compressibility comes from the Redlich-Kwong equation of state with Sutton pseudo-critical properties.</p>
+          <p>The pipe is split at 5 or 10 internal nodes, and pressure, temperature, compressibility and viscosity are solved again for each step. Without heat transfer, it always uses 10.</p>
+        </div>
+        <div>
+          <h3>Pipeline heat transfer and Joule-Thomson cooling</h3>
+          <p>Without heat transfer, the gas stays at the temperature you enter. With it, the gas gains or loses heat through the pipe wall and the soil.</p>
+          <p>Joule-Thomson cooling and the effect of pressure on heat capacity come from the same equation of state at each step. With Joule-Thomson cooling on, gas can end up colder than the soil. Joule-Thomson mode also counts the energy that the gas uses to climb.</p>
+        </div>
+        <div>
+          <h3>Liquids</h3>
+          <p>Uses the Darcy-Weisbach equation at one temperature. Water and brine properties are from Batzle and Wang. Oil viscosity is from Beggs and Robinson for oil without dissolved gas, and oil density comes from its API gravity.</p>
+        </div>
+        <div>
+          <h3>Friction</h3>
+          <p>Gas and liquids both use the Swamee-Jain friction factor for turbulent flow and 64/Re for laminar flow, with a straight-line blend between Reynolds numbers of 2,000 and 4,000.</p>
+        </div>
+        <div>
+          <h3>Limits</h3>
+          <p>Results are for steady flow of one fluid in one straight pipe. Valves, fittings, liquid dropout from gas and the pressure used to speed up the gas are not included. Gas properties are less accurate for rich gas at high pressure.</p>
+        </div>
+      </div>
+      <p class="notice">Results are estimates. Have a qualified engineer check them before you use them for design or operations.</p>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-main">
+      <div class="footer-identity"><a class="brand" href="/" aria-label="Solvra Hydraulics home"><img src="/assets/solvra-icon.png" width="44" height="44" alt=""><span class="brand-type"><span class="brand-name">SOLVRA</span><span class="brand-subtitle">HYDRAULICS</span></span></a>
+        <p>Gas &amp; Liquid Network Engineering</p>
+        <p class="footer-status">In development for a planned 2027 initial release, subject to readiness and validation.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation"><p class="footer-label">Explore Solvra</p><a href="/">Home</a><a href="/product/">Product</a><a href="/applications/">Applications</a><a href="/free-tools/pipe-calculator/" aria-current="page">Free Tools</a><a href="/early-evaluation/">Early Evaluation</a></nav>
+      <div class="footer-contact"><p class="footer-label">Start a conversation</p><a href="mailto:info@solvrahydraulics.com">info@solvrahydraulics.com</a><p>For product and early evaluation inquiries.</p></div>
+    </div>
+    <div class="container footer-bottom"><p>&copy; 2026 Solvra Hydraulics LLC</p><a href="#main">Back to top <span aria-hidden="true">&uarr;</span></a></div>
+  </footer>
+  <script src="/free-tools/pipe-calculator/calculator.js"></script>
+</body>
+</html>

@@ -356,10 +356,12 @@ main:focus { outline: none; }
   .footer-bottom { gap: 15px; font-size: 10px; }
   .footer-bottom p, .footer-bottom a { font-size: 10px !important; }
 }
+@media (max-width: 440px) {
+  .primary-nav { display: grid; grid-template-columns: repeat(3, auto); gap: 0 14px; }
+  .primary-nav a { justify-self: start; min-height: 42px; display: flex; align-items: center; }
+}
 @media (max-width: 380px) {
   .release-label { font-size: 9px; padding: 7px 8px; gap: 6px; }
-  .primary-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 0 25px; }
-  .primary-nav a { min-height: 42px; display: flex; align-items: center; }
   .wordmark { font-size: 26px; }
   .wordmark-subtitle { font-size: 9px; letter-spacing: .7em; }
   .hero-wordmark img { width: 46px; height: 46px; }

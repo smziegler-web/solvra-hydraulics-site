@@ -1,4 +1,4 @@
-"""Dependency-free checks for the four-page static website.
+"""Dependency-free checks for the five-page static website.
 
 Run: python scripts/check-site.py [--base-url http://127.0.0.1:8787]
 The optional HTTP checks target a local preview, never production.
@@ -15,7 +15,9 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1] / "public"
 DOMAIN = "https://solvrahydraulics.com"
-ROUTES = ("/", "/product/", "/applications/", "/early-evaluation/")
+CALCULATOR = "/free-tools/pipe-calculator/"
+ROUTES = ("/", "/product/", "/applications/", CALCULATOR, "/early-evaluation/")
+MAPVIS = "/assets/solvra-mapvis-synthetic-gathering-hydro.png"
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"}
 
 
@@ -70,7 +72,7 @@ def normalize(text):
 
 def check():
     documents = {route: Document(page_file(route).read_text(encoding="utf-8-sig")) for route in ROUTES}
-    assert set(ROOT.rglob("*.html")) == {page_file(r) for r in ROUTES}, "Expected exactly four public HTML pages"
+    assert set(ROOT.rglob("*.html")) == {page_file(r) for r in ROUTES}, "Expected exactly five public HTML pages"
     titles, descriptions, headings = [], [], []
     all_links = set()
     for route, doc in documents.items():
@@ -107,18 +109,27 @@ def check():
         assert "© 2026 Solvra Hydraulics LLC" in footer.text()
         assert "info@solvrahydraulics.com" in footer.text()
         assert "subject to readiness and validation" in footer.text()
-        assert not any(doc.find(tag) for tag in ("form", "iframe", "video", "input", "button")), "No unready interaction workflows"
+        assert not any(doc.find(tag) for tag in ("iframe", "video")), "No embedded media"
+        if route == CALCULATOR:
+            form = doc.one("form")
+            assert not {"action", "method"} & set(form.attrs), "The calculator sends nothing anywhere"
+            assert {el.attrs.get("type") for el in doc.find("input")} <= {"text", "checkbox"}
+            assert not any(word in normalize(doc.root.text()).lower() for word in ("sign up", "free trial", "maop"))
+        else:
+            assert not any(doc.find(tag) for tag in ("form", "input", "button", "select")), "No unready interaction workflows"
         for image in doc.find("img"):
             src = image.attrs.get("src")
             allowed = {"/assets/solvra-icon.png"}
-            if route == "/product/":
-                allowed.add("/assets/solvra-mapvis-synthetic-gathering-hydro.png")
+            if route in ("/product/", CALCULATOR):
+                allowed.add(MAPVIS)
             assert src in allowed, "Unexpected image in public HTML"
             if src.endswith("solvra-mapvis-synthetic-gathering-hydro.png"):
                 assert image.attrs.get("width") == "1383" and image.attrs.get("height") == "916"
                 assert image.attrs.get("loading") == "lazy"
             assert all(key in image.attrs for key in ("alt", "width", "height"))
-        for script in doc.find("script"):
+        if route == CALCULATOR:
+            assert doc.one("script").attrs == {"src": CALCULATOR + "calculator.js"}, "Only the calculator's own script"
+        for script in doc.find("script") if route != CALCULATOR else ():
             assert route == "/" and script.attrs.get("type") == "application/ld+json", "No executable client scripts"
             org = json.loads(script.text())
             assert org["@type"] == "Organization" and org["name"] == "Solvra Hydraulics LLC"
@@ -154,7 +165,7 @@ def check():
                     assert any(n.attrs.get("id") == target.fragment for n in target_doc.elements), (route, "missing anchor", ref)
                 all_links.add(target.path)
         print(f"PASS {route}: metadata, headings, navigation, links, assets, and content guardrails")
-    assert len(set(titles)) == len(set(descriptions)) == len(set(headings)) == 4, "Page SEO text must be unique"
+    assert len(set(titles)) == len(set(descriptions)) == len(set(headings)) == len(ROUTES), "Page SEO text must be unique"
     home = documents["/"]
     home_headline = home.one("h1", id="page-title")
     assert normalize(home_headline.text()) == "Model the network. Plan what comes next."
@@ -180,6 +191,15 @@ def check():
     assert product.root.text().count("Synergi Gas") == 1
     inquiry = next(el for el in documents["/early-evaluation/"].find("a") if "?subject=" in el.attrs.get("href", ""))
     assert parse_qs(urlsplit(inquiry.attrs["href"]).query) == {"subject": ["Solvra Early Evaluation Inquiry"]}
+    calculator = documents[CALCULATOR]
+    assert normalize(calculator.one("h1").text()) == "Free Gas & Liquid Pipe Calculator"
+    promotion = normalize(calculator.one("section", **{"class": "solvra-section"}).text())
+    assert "in development for a planned 2027 release, subject to readiness and validation" in promotion
+    assert "synthetic West Texas" in promotion and "U.S. Geological Survey" in promotion
+    assert "Results are estimates." in normalize(calculator.root.text())
+    assert not calculator.find("meta", name="robots"), "The calculator is meant to be indexed"
+    calculator_script = page_file(CALCULATOR).with_name("calculator.js").read_text(encoding="utf-8")
+    assert not re.search(r"https?://|fetch\(|XMLHttpRequest|localStorage|cookie", calculator_script), "The calculator runs offline and stores nothing"
     stylesheet = (ROOT / "styles.css").read_text(encoding="utf-8-sig")
     for ref in re.findall(r'url\("([^"]+)"\)', stylesheet):
         assert (ROOT / ref.lstrip("/")).is_file(), ref
@@ -191,7 +211,7 @@ def check():
     locs = [el.text for el in sitemap.findall("{*}url/{*}loc")]
     assert locs == [DOMAIN + route for route in ROUTES]
     assert not sitemap.findall(".//{*}lastmod"), "No invented publication dates"
-    print(f"PASS unique SEO, exact four-URL sitemap, robots, mailto subject, and import disclaimer; {len(all_links)} distinct local targets")
+    print(f"PASS unique SEO, exact five-URL sitemap, robots, mailto subject, and import disclaimer; {len(all_links)} distinct local targets")
     return all_links
 
 

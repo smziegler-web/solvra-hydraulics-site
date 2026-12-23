@@ -1,6 +1,6 @@
 # Solvra Hydraulics Website
 
-Four-page prerelease website for [solvrahydraulics.com](https://solvrahydraulics.com),
+Five-page prerelease website for [solvrahydraulics.com](https://solvrahydraulics.com),
 using the established Precision Atlas 4 identity.
 
 The product is **Solvra Hydraulics**. The company and copyright holder are
@@ -14,20 +14,26 @@ to development, readiness, and validation.
 | `/` | `public/index.html` | Product introduction and primary actions |
 | `/product/` | `public/product/index.html` | Steady-state capabilities and modeling limitations |
 | `/applications/` | `public/applications/index.html` | Engineering applications and decision-oriented questions |
+| `/free-tools/pipe-calculator/` | `public/free-tools/pipe-calculator/index.html` | Free single-pipe calculator, separate from the desktop software |
 | `/early-evaluation/` | `public/early-evaluation/index.html` | Selective future evaluation inquiries |
 
 - `public/styles.css` — shared responsive design, typography, and keyboard focus styles.
+- `public/free-tools/pipe-calculator/` — the calculator page with its own `calculator.css` and `calculator.js`. The script runs in the visitor's browser, sends nothing and stores nothing. It is built from TypeScript kept outside this repository, so replace it with a new build instead of editing it here.
 - `public/assets/` — approved icon, illustrative geographic artwork, and self-hosted font.
 - `public/favicon.ico` — approved multiresolution application icon.
-- `public/robots.txt` and `public/sitemap.xml` — crawl information for exactly four public pages.
+- `public/robots.txt` and `public/sitemap.xml` — crawl information for exactly five public pages.
 - `scripts/check-site.py` — dependency-free static checks and optional local HTTP checks.
 - `docs/website-v2-review.md` — implementation, validation, and owner review notes.
 - `wrangler.jsonc` — existing Cloudflare Workers static-assets configuration.
 - `package.json` — existing Wrangler development dependency and commands.
 
 The checked-in HTML is the source of truth. There is no page generation or build
-step. When changing shared navigation or the footer, keep all four pages consistent
+step. When changing shared navigation or the footer, keep all five pages consistent
 and run the checks.
+
+**Free Tools** in the navigation links straight to the calculator. Another tool would
+go at `/free-tools/<name>/`, with a list of tools at `/free-tools/` that the navigation
+links to instead.
 
 ## Local preview
 
@@ -67,7 +73,7 @@ python scripts/check-site.py --base-url http://127.0.0.1:8787
 
 Checks cover unique titles, descriptions and H1s; canonical and social metadata;
 heading structure; consistent navigation; local assets and anchors; email links;
-structured-data scope; selected editorial guardrails; and the four-page sitemap.
+structured-data scope; selected editorial guardrails; and the five-page sitemap.
 The HTTP option also checks real page/asset responses, directory redirects, and 404s.
 
 Browser review is still required for layout, keyboard behavior, text contrast,
@@ -98,6 +104,7 @@ Do not replace the Worker, domain, DNS records, or deployment architecture.
   qualifications appear together on Product.
 - Early Evaluation uses a `mailto:` link to `info@solvrahydraulics.com` with
   subject `Solvra Early Evaluation Inquiry`.
+- The calculator is a standalone free tool, not a trial, limited edition or web version of the desktop software.
 - There is no signup form, model-upload service, download, pricing, login,
   video embed, or promise of prerelease access.
 - The business mailbox and outgoing reply workflow need owner verification before outreach.
@@ -126,4 +133,5 @@ fabricated dates, verification tags, or competitor keyword lists.
   not included in the repository or public assets. No proprietary networks or internal models are used.
 
 No external fonts, analytics, client-side scripts, or third-party image requests
-are required to render or navigate the site.
+are required to render or navigate the site. Only the calculator page runs a script, its own
+`calculator.js`.

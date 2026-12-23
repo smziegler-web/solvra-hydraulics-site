@@ -1,0 +1,90 @@
+/* Single-pipe calculator. © 2026 Solvra Hydraulics LLC */
+/* Calculator page only. The shell (header, footer, buttons, colors) comes from the site's own stylesheet. */
+[hidden] { display: none !important; }
+.calc-title { padding-block: 34px 26px; }
+.calc-title .eyebrow { margin-bottom: 10px; }
+.calc-title h1 { margin-bottom: 10px; font-size: clamp(32px, 3.4vw, 46px); }
+.calc-title .calc-lead { margin-bottom: 6px; color: var(--slate); font-size: 18px; line-height: 1.55; }
+.calc-title .calc-provider { color: var(--muted); font-size: 15px; line-height: 1.6; }
+.calc { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 36px; align-items: start; padding-bottom: 64px; }
+.calc form, .calc fieldset, .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; }
+.calc fieldset { grid-column: 1 / -1; margin: 0; padding: 22px 0 0; border: 0; border-top: 1px solid var(--steel); min-width: 0; }
+.calc legend { float: left; grid-column: 1 / -1; width: 100%; padding: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; }
+.wide { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; min-width: 0; }
+.field label { margin-bottom: 5px; color: var(--slate); font-size: 14px; font-weight: 600; line-height: 1.4; }
+.field small { margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.calc input[type="text"], .calc select { width: 100%; min-height: 46px; padding: 9px 12px; border: 1px solid #8CA0B0; border-radius: 5px; background: white; color: var(--navy); font: 16px/1.5 "Segoe UI", Arial, sans-serif; }
+.field > input, .field > select, .with-unit { margin-top: auto; }
+.field > small { order: 3; }
+.calc select { appearance: none; padding-right: 36px; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23253847' stroke-width='1.8'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center; }
+.calc input:read-only, .calc input:disabled { border-color: var(--steel); background: var(--paper); color: var(--slate); -webkit-text-fill-color: var(--slate); opacity: 1; }
+.calc input:disabled::placeholder { color: var(--link); -webkit-text-fill-color: var(--link); opacity: 1; }
+.calc input[aria-invalid="true"] { border-color: #B3261E; box-shadow: 0 0 0 1px #B3261E; }
+.calc :is(input, select, summary, button):focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.with-unit { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 8px; }
+.check { display: flex; align-items: center; gap: 11px; min-height: 44px; color: var(--slate); font-size: 16px; line-height: 1.4; cursor: pointer; }
+.check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--blue); }
+.calc details { grid-column: 1 / -1; border-top: 1px solid var(--steel); padding-top: 12px; }
+.calc summary { padding-block: 10px; color: var(--link); font-size: 15px; font-weight: 600; cursor: pointer; border-radius: 3px; }
+.calc .fields { padding-top: 10px; }
+button.button { min-height: 52px; font: 600 16px/1.5 "Segoe UI", Arial, sans-serif; cursor: pointer; }
+
+.results { position: sticky; top: 24px; padding: 26px 28px; background: var(--paper); border: 1px solid var(--steel); border-top: 3px solid var(--blue); border-radius: 4px; }
+.results h2 { margin-bottom: 14px; font-size: 22px; font-weight: 600; letter-spacing: -.01em; }
+.answer { margin: 0 0 18px; }
+.answer span { display: block; color: var(--slate); font-size: 15px; line-height: 1.5; }
+.answer strong { display: block; font-size: clamp(34px, 3.8vw, 46px); font-weight: 500; letter-spacing: -.03em; line-height: 1.15; overflow-wrap: anywhere; }
+.answer strong small { font-size: 20px; letter-spacing: 0; color: var(--slate); }
+.numbers { margin: 0; border-top: 1px solid var(--steel); }
+.numbers div { display: flex; justify-content: space-between; gap: 16px; padding-block: 8px; border-bottom: 1px solid var(--steel); font-size: 15px; line-height: 1.5; }
+.numbers dt { color: var(--slate); }
+.numbers dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.results .waiting { margin: 0; color: var(--slate); font-size: 16px; }
+.messages { margin: 0 0 18px; padding: 14px 16px 14px 34px; border-radius: 4px; font-size: 15px; line-height: 1.6; }
+.messages li + li { margin-top: 6px; }
+.messages.errors { background: #FBEAE8; color: #7A1912; border: 1px solid #E5B4AF; }
+.messages.cautions { background: #FFF6DF; color: #5B4300; border: 1px solid #E6D19A; }
+.results details { margin-top: 14px; border: 0; }
+.nodes { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5; font-variant-numeric: tabular-nums; }
+.nodes th, .nodes td { padding: 6px 0 6px 8px; border-bottom: 1px solid var(--steel); text-align: right; }
+.nodes th { color: var(--slate); font-weight: 600; vertical-align: bottom; }
+.nodes :is(th, td):first-child { padding-left: 0; text-align: left; }
+
+.solvra-section { background: var(--navy); color: var(--dark-muted); }
+.solvra-inner { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 56px; align-items: center; padding-block: 60px; }
+.solvra-section h2 { color: white; font-size: clamp(29px, 2.9vw, 39px); }
+.solvra-section .eyebrow, .solvra-section .text-link { color: #8BC3E5; }
+.solvra-section .eyebrow { margin-bottom: 14px; }
+.solvra-section ul { display: grid; gap: 8px; margin: 0 0 22px; padding-left: 20px; color: var(--paper); font-size: 16px; line-height: 1.55; }
+.solvra-section li::marker { color: var(--bright); }
+.solvra-section .solvra-status { font-size: 14px; line-height: 1.7; }
+.solvra-section .button:focus-visible { outline: 3px solid var(--bright); outline-offset: 3px; }
+.solvra-section a:focus-visible { outline-color: var(--bright); }
+.solvra-section figure { margin: 0; }
+.solvra-section img { width: 100%; height: auto; border-radius: 5px; }
+.solvra-section figcaption { margin-top: 12px; font-size: 13px; line-height: 1.7; }
+
+.method { padding-block: 60px; }
+.method h2 { font-size: 30px; }
+.method-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 56px; }
+.method h3 { margin-bottom: 10px; font-size: 19px; }
+.method .method-intro { max-width: 860px; margin-bottom: 28px; }
+.method p { margin-bottom: 12px; color: var(--muted); font-size: 16px; line-height: 1.7; }
+.method .notice { margin: 32px 0 0; padding: 16px 18px; border: 1px solid var(--steel); border-radius: 4px; background: var(--paper); color: var(--slate); }
+
+@media (max-width: 900px) {
+  .calc, .solvra-inner, .method-grid { grid-template-columns: minmax(0, 1fr); }
+  .solvra-inner { gap: 32px; padding-block: 44px; }
+  .results { position: static; scroll-margin-top: 16px; }
+}
+@media (max-width: 600px) {
+  .calc-title { padding-block: 24px 20px; }
+  .calc { gap: 28px; padding-bottom: 44px; }
+  .calc form, .calc fieldset, .fields { gap: 14px; }
+  .results { padding: 22px 18px; }
+  .method { padding-block: 40px; }
+}
+@media (max-width: 350px) {
+  .calc form, .calc fieldset, .fields { grid-template-columns: minmax(0, 1fr); }
+}
