@@ -482,8 +482,7 @@
   // src/pipe-data.ts
   var MATERIALS = {
     steel: { label: "Steel", roughnessIn: 18e-4, k: 26, optionLabel: "Wall thickness (in)" },
-    poly: { label: "Poly (HDPE)", roughnessIn: 6e-5, k: 0.26, optionLabel: "SDR" },
-    fiberspar: { label: "Fiberspar", roughnessIn: 4e-4, k: 0.17, optionLabel: "Series" }
+    poly: { label: "Poly (HDPE)", roughnessIn: 6e-5, k: 0.26, optionLabel: "SDR" }
   };
   var IPS_OD = { "2": 2.375, "3": 3.5, "4": 4.5, "6": 6.625, "8": 8.625, "10": 10.75, "12": 12.75 };
   var outerDiameter = (size) => IPS_OD[size] ?? Number(size);
@@ -505,42 +504,22 @@
   };
   var POLY_SIZES = ["2", "3", "4", "6", "8", "10", "12", "16", "20", "22", "24", "26", "28", "30"];
   var POLY_SDR = [7, 9, 11, 13.5, 17, 26];
-  var FIBERSPAR_ID = {
-    "2": [2, 1.89],
-    "2.5": [2.51, 2.37],
-    "3": [2.96, 2.96],
-    "3.5": [3.48, 3.33],
-    "4": [3.99, 3.75],
-    "5": [4.75, 4.52],
-    "6": [5.2, 5],
-    "6.5": [5.6, 5.6]
-  };
-  var FIBERSPAR_SERIES = [750, 1500, 2250, 2750, 3500];
   var round = (n, places) => Math.round(n * 10 ** places) / 10 ** places;
   var bySize = (a, b) => Number(a) - Number(b);
-  function sizes(material) {
-    if (material === "steel") return Object.keys(STEEL_WALLS).sort(bySize);
-    if (material === "poly") return POLY_SIZES;
-    return Object.keys(FIBERSPAR_ID).sort(bySize);
+  function sizes(material2) {
+    return material2 === "steel" ? Object.keys(STEEL_WALLS).sort(bySize) : POLY_SIZES;
   }
-  function options(material, size) {
-    if (material === "steel")
+  function options(material2, size) {
+    if (material2 === "steel")
       return STEEL_WALLS[size].map((wall) => ({
         label: wall.toFixed(3),
         innerDiameterIn: round(outerDiameter(size) - 2 * wall, 3)
       }));
-    if (material === "poly") {
-      const od = outerDiameter(size);
-      return POLY_SDR.filter((sdr) => !(size === "30" && sdr === 7)).map((sdr) => ({
-        label: `SDR ${sdr}`,
-        innerDiameterIn: round(od - 2.12 * (od / sdr), 2)
-      }));
-    }
-    const [low, high] = FIBERSPAR_ID[size];
-    return FIBERSPAR_SERIES.map((s) => ({ label: `Series ${s}`, innerDiameterIn: s === 750 ? low : high }));
-  }
-  function outerDiameterIn(material, size, innerDiameterIn) {
-    return material === "fiberspar" ? innerDiameterIn + 0.25 : outerDiameter(size);
+    const od = outerDiameter(size);
+    return POLY_SDR.filter((sdr) => !(size === "30" && sdr === 7)).map((sdr) => ({
+      label: `SDR ${sdr}`,
+      innerDiameterIn: round(od - 2.12 * (od / sdr), 2)
+    }));
   }
   var SOILS = [
     { label: "Dry sand", k: 0.2 },
@@ -562,12 +541,13 @@
     oil: [["Condensate (55 API)", "55"], ["West Texas Light (43 API)", "43"], ["West Texas Intermediate (39.6 API)", "39.6"], ["West Texas Sour (32 API)", "32"], ["Heavy oil (20 API)", "20"]]
   };
   var SOLVED_FIELD = { flow: "flow", length: "length", pin: "inlet-pressure", pout: "outlet-pressure" };
-  var FLOW_EXAMPLE = { gas: "150", liquid: "50000" };
   var value = (id) => $(id).value;
   var checked = (id) => $(id).checked;
   var mode = () => value("solve-for");
   var fluid = () => value("fluid");
   var isGas = () => fluid() === "gas";
+  var isOwnPipe = () => value("material") === "own";
+  var material = () => value("material");
   function number(id) {
     const text = value(id).trim().replace(/\u2212/g, "-");
     return /^[+-]?(\d{1,3}(,\d{3})+|\d+)?(\.\d*)?$/.test(text) && /\d/.test(text) ? Number(text.replace(/,/g, "")) : NaN;
@@ -578,42 +558,49 @@
     if (text) node.textContent = text;
     return node;
   }
-  function fill(id, items, chosen) {
+  function fill(id, items, chosen2) {
     const select = $(id);
     select.replaceChildren(...items.map(([label, v]) => new Option(label, v)));
-    if (chosen !== void 0 && items.some(([, v]) => v === chosen)) select.value = chosen;
+    if (chosen2 !== void 0 && items.some(([, v]) => v === chosen2)) select.value = chosen2;
   }
-  var typedFlow = { gas: FLOW_EXAMPLE.gas, liquid: FLOW_EXAMPLE.liquid };
+  var typedFlow = { gas: "", liquid: "" };
+  var typedProperty = { gas: { type: "", value: "" }, oil: { type: "", value: "" }, brine: { type: "", value: "" }, water: { type: "", value: "" } };
+  var chosen = { steel: { size: "20", wall: "0.375" }, poly: { size: "8", wall: "SDR 11" } };
+  var typedPipe = { diameter: "", roughness: "" };
+  var typedU = { list: "", own: "" };
   var parked = "";
   var parkedField = "";
   function chooseMaterial() {
-    const m = value("material");
-    fill("size", sizes(m).map((s) => [s, s]), { steel: "20", poly: "8", fiberspar: "4" }[m]);
+    if (isOwnPipe()) {
+      $("inside-diameter").value = typedPipe.diameter;
+      $("roughness").value = typedPipe.roughness;
+      return;
+    }
+    const m = material();
+    fill("size", sizes(m).map((s) => [s, s]), chosen[m].size);
     $("wall-label").textContent = MATERIALS[m].optionLabel;
-    chooseSize({ steel: "0.375", poly: "SDR 11", fiberspar: "Series 750" }[m]);
+    chooseSize(chosen[m].wall);
   }
   function chooseSize(preferred = value("wall")) {
-    const list = options(value("material"), value("size"));
+    const list = options(material(), value("size"));
     fill("wall", list.map((o) => [o.label, o.label]), preferred);
     choosePipe();
   }
   function choosePipe() {
-    const m = value("material");
-    const own = checked("own-pipe");
-    if (!own) {
-      const id = options(m, value("size")).find((o) => o.label === value("wall")).innerDiameterIn;
-      $("inside-diameter").value = String(id);
-      $("outside-diameter").value = String(Number(outerDiameterIn(m, value("size"), id).toFixed(3)));
-      $("roughness").value = String(MATERIALS[m].roughnessIn.toFixed(6).replace(/0+$/, ""));
-    }
+    const m = material();
+    chosen[m] = { size: value("size"), wall: value("wall") };
+    $("inside-diameter").value = String(options(m, value("size")).find((o) => o.label === value("wall")).innerDiameterIn);
+    $("roughness").value = MATERIALS[m].roughnessIn.toFixed(6).replace(/0+$/, "");
   }
+  var heatDiameterIn = () => isOwnPipe() ? number("inside-diameter") * (1 + 1e-9) : outerDiameter(value("size"));
+  var listedU = () => buriedPipeU({ outerDiameterIn: heatDiameterIn(), innerDiameterIn: number("inside-diameter"), pipeK: MATERIALS[material()].k, soilK: number("soil-k"), coverFt: number("cover") });
   function chooseFluid() {
     const f = fluid();
     if (f === "gas" || f === "oil") {
-      fill("fluid-type", [...TYPES[f], ["Custom", "custom"]], f === "gas" ? "0.75" : "39.6");
+      fill("fluid-type", [["Choose a type", ""], ...TYPES[f], ["Custom", "custom"]], typedProperty[f].type);
       $("fluid-type-label").textContent = f === "gas" ? "Gas type" : "Oil type";
-      chooseType();
-    } else $("property").value = f === "brine" ? "10" : "0";
+    }
+    $("property").value = typedProperty[f].value;
     $("property-label").textContent = { gas: "Specific gravity", oil: "API gravity", brine: "Salt (% by weight)", water: "" }[f];
     $("flow-label").textContent = isGas() ? "Flow rate (MMscfd)" : "Flow rate (barrels per day)";
     const kept = typedFlow[isGas() ? "gas" : "liquid"];
@@ -625,6 +612,7 @@
   }
   function chooseMode() {
     if (parkedField) $(parkedField).value = $(parkedField).dataset.solved || parked;
+    if (parkedField === "flow") typedFlow[isGas() ? "gas" : "liquid"] = value("flow");
     parkedField = SOLVED_FIELD[mode()];
     parked = $(parkedField).value;
     delete $(parkedField).dataset.solved;
@@ -633,14 +621,19 @@
   function arrange() {
     const f = fluid();
     const heat = isGas() && checked("heat");
-    const ownPipe = checked("own-pipe");
-    const ownU = checked("own-u");
+    const ownPipe = isOwnPipe();
+    const ownU = ownPipe || checked("own-u");
     for (const e of all("[data-for]")) e.hidden = !e.dataset.for.split(" ").includes(f);
     for (const e of all("[data-pipe]")) e.hidden = ownPipe;
-    for (const e of all("[data-heat]")) e.hidden = !heat || e.dataset.u === "soil" && ownU;
-    $("outside-field").hidden = !(ownPipe && heat);
+    for (const e of all("[data-heat]")) e.hidden = !heat || e.dataset.u === "soil" && ownU || e.dataset.u === "list" && ownPipe;
+    $("own-note").hidden = !ownPipe;
+    for (const id of ["inside-diameter", "roughness"]) {
+      if (ownPipe) $(id).setAttribute("aria-describedby", "own-note");
+      else $(id).removeAttribute("aria-describedby");
+    }
+    $("u-note").textContent = ownPipe ? "Based on the inside surface of the pipe, since the page doesn't know the wall." : "Based on the outside surface of the pipe.";
     $("inside-diameter").readOnly = $("roughness").readOnly = !ownPipe;
-    $("property").readOnly = (f === "gas" || f === "oil") && value("fluid-type") !== "custom";
+    $("property").readOnly = (f === "gas" || f === "oil") && !["", "custom"].includes(value("fluid-type"));
     $("soil-k").readOnly = value("soil") !== "custom";
     $("overall-u").readOnly = !ownU;
     $("temperature-label").textContent = heat ? "Inlet temperature (°F)" : "Temperature (°F)";
@@ -649,8 +642,9 @@
       input.disabled = e.dataset.solves === mode();
       input.placeholder = input.disabled ? "Solved for you" : "";
     }
-    if (heat && !ownU) {
-      const u = buriedPipeU({ outerDiameterIn: number("outside-diameter"), innerDiameterIn: number("inside-diameter"), pipeK: MATERIALS[value("material")].k, soilK: number("soil-k"), coverFt: number("cover") });
+    if (ownU) $("overall-u").value = ownPipe ? typedU.own : typedU.list;
+    else if (heat) {
+      const u = listedU();
       $("overall-u").value = number("cover") > 0 && number("soil-k") > 0 && Number.isFinite(u) && u > 0 ? u.toFixed(4) : "";
     }
   }
@@ -670,8 +664,8 @@
     const input = {
       mode: m,
       fluid: fluid(),
-      temperatureF: need("temperature", "a temperature"),
-      property: fluid() === "water" ? 0 : need("property", gas ? "a specific gravity" : fluid() === "oil" ? "an API gravity" : "the salt percent"),
+      temperatureF: need("temperature", gas && checked("heat") ? "an inlet temperature" : "a temperature"),
+      property: fluid() === "water" ? 0 : need("property", { gas: "a specific gravity", oil: "an API gravity", brine: "the salt percent", water: "" }[fluid()] + (fluid() !== "brine" && value("fluid-type") === "" ? ", or choose a type" : "")),
       innerDiameterIn: need("inside-diameter", "an inside diameter"),
       roughnessIn: need("roughness", "a roughness"),
       elevationRiseFt: need("elevation", "an elevation rise, or 0 for level pipe"),
@@ -686,15 +680,14 @@
       input.erosionalC = need("erosional-c", "an erosional C factor");
       input.baseTempF = need("base-temperature", "a base temperature");
       if (checked("heat")) {
-        const ownU = checked("own-u");
+        const ownU = isOwnPipe() || checked("own-u");
         if (!ownU) {
           if (!(number("cover") > 0)) errors.push("Enter a depth to the top of the pipe above 0 ft, or enter your own U."), fields.push("cover");
           if (!(number("soil-k") > 0)) errors.push("Enter a soil conductivity above 0."), fields.push("soil-k");
         }
-        const outside = need("outside-diameter", "an outside diameter");
         const soilTempF = need("soil-temperature", "a soil temperature");
-        const u = errors.length && !ownU ? NaN : ownU ? need("overall-u", "an overall U") : buriedPipeU({ outerDiameterIn: outside, innerDiameterIn: input.innerDiameterIn, pipeK: MATERIALS[value("material")].k, soilK: number("soil-k"), coverFt: number("cover") });
-        input.heat = { soilTempF, u, outerDiameterIn: outside, jouleThomson: checked("jt"), internalNodes: Number(value("nodes")) };
+        const u = errors.length && !ownU ? NaN : ownU ? need("overall-u", "an overall U") : listedU();
+        input.heat = { soilTempF, u, outerDiameterIn: heatDiameterIn(), jouleThomson: checked("jt"), internalNodes: Number(value("nodes")) };
       }
     }
     return { input, errors, fields };
@@ -782,7 +775,9 @@
       output.append(details);
     }
   }
+  var pressed = false;
   function calculate() {
+    pressed = true;
     for (const e of all("[aria-invalid]")) e.removeAttribute("aria-invalid");
     const { input, errors, fields } = read();
     for (const id of fields) $(id).setAttribute("aria-invalid", "true");
@@ -790,7 +785,8 @@
   }
   function clearResults() {
     title.textContent = "Results";
-    output.replaceChildren(element("p", "waiting", "The inputs changed. Press Calculate for new results."));
+    const prompt = pressed ? "The inputs changed. Press Calculate for new results." : "Fill in the blank boxes, then press Calculate.";
+    if (output.textContent !== prompt) output.replaceChildren(element("p", "waiting", prompt));
     $(SOLVED_FIELD[mode()]).value = "";
     delete $(SOLVED_FIELD[mode()]).dataset.solved;
   }
@@ -801,7 +797,6 @@
     material: chooseMaterial,
     size: () => chooseSize(),
     wall: choosePipe,
-    "own-pipe": choosePipe,
     soil: () => {
       if (value("soil") !== "custom") $("soil-k").value = Number(value("soil")).toFixed(2);
     }
@@ -809,9 +804,15 @@
   form.addEventListener("input", (e) => {
     const id = e.target.id;
     if (id === "flow") typedFlow[isGas() ? "gas" : "liquid"] = value("flow");
-    if (e.target.tagName === "SELECT" || id === "own-pipe") {
+    if (isOwnPipe() && id === "inside-diameter") typedPipe.diameter = value(id);
+    if (isOwnPipe() && id === "roughness") typedPipe.roughness = value(id);
+    if (id === "overall-u") typedU[isOwnPipe() ? "own" : "list"] = value(id);
+    if (id === "own-u" && checked(id)) typedU.list ||= value("overall-u");
+    if (e.target.tagName === "SELECT") {
       REACTIONS[id]?.();
     }
+    if (id === "property" && value("fluid-type") === "") $("fluid-type").value = "custom";
+    typedProperty[fluid()] = { type: value("fluid-type"), value: value("property") };
     arrange();
     clearResults();
   });
@@ -820,13 +821,11 @@
     calculate();
     if (matchMedia("(max-width: 900px)").matches) title.closest("section").scrollIntoView({ block: "start" });
   });
-  fill("material", Object.keys(MATERIALS).map((m) => [MATERIALS[m].label, m]));
+  fill("material", [...Object.keys(MATERIALS).map((m) => [MATERIALS[m].label, m]), ["Enter your own diameter", "own"]]);
   fill("soil", [...SOILS.map((s) => [`${s.label} (${s.k.toFixed(2)})`, String(s.k)]), ["Custom", "custom"]], "0.4");
-  $("flow").value = FLOW_EXAMPLE.gas;
   chooseMaterial();
   chooseFluid();
   chooseMode();
   arrange();
-  calculate();
-  title.textContent = "Example results";
+  clearResults();
 })();

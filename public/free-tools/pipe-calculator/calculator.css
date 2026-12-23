@@ -13,10 +13,9 @@
 .wide { grid-column: 1 / -1; }
 .field { display: flex; flex-direction: column; min-width: 0; }
 .field label { margin-bottom: 5px; color: var(--slate); font-size: 14px; font-weight: 600; line-height: 1.4; }
-.field small { margin-top: 5px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.note { margin-top: -10px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .calc input[type="text"], .calc select { width: 100%; min-height: 46px; padding: 9px 12px; border: 1px solid #8CA0B0; border-radius: 5px; background: white; color: var(--navy); font: 16px/1.5 "Segoe UI", Arial, sans-serif; }
 .field > input, .field > select, .with-unit { margin-top: auto; }
-.field > small { order: 3; }
 .calc select { appearance: none; padding-right: 36px; background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23253847' stroke-width='1.8'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center; }
 .calc input:read-only, .calc input:disabled { border-color: var(--steel); background: var(--paper); color: var(--slate); -webkit-text-fill-color: var(--slate); opacity: 1; }
 .calc input:disabled::placeholder { color: var(--link); -webkit-text-fill-color: var(--link); opacity: 1; }

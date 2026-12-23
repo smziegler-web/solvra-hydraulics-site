@@ -46,7 +46,7 @@
     </section>
 
     <div class="calc container">
-      <form id="calculator" novalidate>
+      <form id="calculator" autocomplete="off" novalidate>
         <div class="field wide">
           <label for="solve-for">Solve for</label>
           <select id="solve-for">
@@ -65,7 +65,7 @@
           </div>
           <div class="field">
             <label for="temperature" id="temperature-label">Temperature (°F)</label>
-            <input id="temperature" type="text" inputmode="decimal" autocomplete="off" value="100">
+            <input id="temperature" type="text" inputmode="decimal" autocomplete="off">
           </div>
           <div class="field" data-for="gas oil">
             <label for="fluid-type" id="fluid-type-label">Gas type</label>
@@ -73,14 +73,14 @@
           </div>
           <div class="field" data-for="gas oil brine">
             <label for="property" id="property-label">Specific gravity</label>
-            <input id="property" type="text" inputmode="decimal" autocomplete="off" value="0.75">
+            <input id="property" type="text" inputmode="decimal" autocomplete="off">
           </div>
         </fieldset>
 
         <fieldset>
           <legend>Pipe</legend>
-          <div class="field">
-            <label for="material">Material</label>
+          <div class="field wide">
+            <label for="material">Pipe type</label>
             <select id="material"></select>
           </div>
           <div class="field" data-pipe="list">
@@ -99,11 +99,7 @@
             <label for="roughness">Roughness (in)</label>
             <input id="roughness" type="text" inputmode="decimal" autocomplete="off" readonly>
           </div>
-          <div class="field" id="outside-field" hidden>
-            <label for="outside-diameter">Outside diameter (in)</label>
-            <input id="outside-diameter" type="text" inputmode="decimal" autocomplete="off">
-          </div>
-          <label class="check wide"><input id="own-pipe" type="checkbox"> Enter my own diameter and roughness</label>
+          <small class="note wide" id="own-note" hidden>Enter the open bore inside the pipe, not the nominal size, and the absolute roughness of the inside wall. This page uses 0.0018 in for steel.</small>
         </fieldset>
 
         <fieldset>
@@ -114,15 +110,15 @@
           </div>
           <div class="field" data-solves="length">
             <label for="length">Length</label>
-            <span class="with-unit"><input id="length" type="text" inputmode="decimal" autocomplete="off" value="20"><select id="length-unit" aria-label="Length unit"><option value="mi">mi</option><option value="ft">ft</option></select></span>
+            <span class="with-unit"><input id="length" type="text" inputmode="decimal" autocomplete="off"><select id="length-unit" aria-label="Length unit"><option value="mi">mi</option><option value="ft">ft</option></select></span>
           </div>
           <div class="field" data-solves="pin">
             <label for="inlet-pressure">Inlet pressure (psig)</label>
-            <input id="inlet-pressure" type="text" inputmode="decimal" autocomplete="off" value="1000">
+            <input id="inlet-pressure" type="text" inputmode="decimal" autocomplete="off">
           </div>
           <div class="field" data-solves="pout">
             <label for="outlet-pressure">Outlet pressure (psig)</label>
-            <input id="outlet-pressure" type="text" inputmode="decimal" autocomplete="off" value="850">
+            <input id="outlet-pressure" type="text" inputmode="decimal" autocomplete="off">
           </div>
           <div class="field">
             <label for="elevation">Elevation rise, inlet to outlet (ft)</label>
@@ -156,9 +152,9 @@
           <div class="field" data-heat>
             <label for="overall-u">Overall U (BTU/hr·ft²·°F)</label>
             <input id="overall-u" type="text" inputmode="decimal" autocomplete="off" readonly aria-describedby="u-note">
-            <small id="u-note">Based on the outside surface of the pipe.</small>
           </div>
-          <label class="check wide" data-heat><input id="own-u" type="checkbox"> Enter my own U</label>
+          <small class="note wide" id="u-note" data-heat>Based on the outside surface of the pipe.</small>
+          <label class="check wide" data-heat data-u="list"><input id="own-u" type="checkbox"> Enter my own U</label>
           <label class="check wide" data-heat><input id="jt" type="checkbox" checked> Include Joule-Thomson cooling</label>
           <div class="field" data-heat>
             <label for="nodes">Internal nodes</label>
@@ -189,7 +185,7 @@
 
       <section class="results" aria-labelledby="results-title">
         <h2 id="results-title">Results</h2>
-        <div id="results" aria-live="polite"></div>
+        <div id="results" aria-live="polite"><noscript><p class="waiting">This calculator needs JavaScript. Turn it on in your browser to use it.</p></noscript></div>
       </section>
     </div>
 
